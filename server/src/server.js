@@ -1,7 +1,9 @@
 require("dotenv").config();
+const http = require("http");
 const express = require("express");
-const cors = require("cors");                     
+const cors = require("cors");
 const connectDB = require("./config/db.js");
+const { initSocket } = require("./sockets");
 
 const app = express();
 
@@ -18,16 +20,17 @@ app.use("/api/users", require("./routes/user.Routes.js"));
 app.use("/api/conversations", require("./routes/conversation.Routes.js"));
 app.use("/api/messages", require("./routes/message.Routes.js"));
 
+const server = http.createServer(app);
+initSocket(server, CLIENT_URL);
+
 const PORT = process.env.PORT || 3000;
 
 const start = async () => {
   await connectDB();
-  app.listen(PORT, (err) => {
-    if (err) {
-      console.error("Failed to start:", err.message);
-      process.exit(1);
-    }
-    console.log(`server is running on port ${PORT}`);
+  server.listen(PORT, () => console.log(`server is running on port ${PORT}`));
+  server.on("error", (err) => {
+    console.error("Failed to start:", err.message);
+    process.exit(1);
   });
 };
 
