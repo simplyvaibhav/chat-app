@@ -21,7 +21,8 @@ app.use("/api/conversations", require("./routes/conversation.Routes.js"));
 app.use("/api/messages", require("./routes/message.Routes.js"));
 
 const server = http.createServer(app);
-initSocket(server, CLIENT_URL);
+const io = initSocket(server, CLIENT_URL);   // keep the returned io
+app.set("io", io);                           // controllers read it with req.app.get("io")
 
 const PORT = process.env.PORT || 3000;
 

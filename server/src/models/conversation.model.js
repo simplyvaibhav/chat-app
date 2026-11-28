@@ -4,7 +4,8 @@ const conversationSchema = new mongoose.Schema(
         participants:[
             {type:mongoose.Schema.Types.ObjectId, ref:"User", requried: true},
         ],
-        lastMessage:{type:mongoose.Schema.Types.ObjectId, ref:"Message"},
+        lastMessage: { type: mongoose.Schema.Types.ObjectId, ref: "Message" },
+        clearedAt: { type: Map, of: Date },
     },
     {timestamps:true}
 );

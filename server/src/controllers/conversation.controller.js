@@ -59,3 +59,32 @@ exports.getConversations = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+// DELETE /api/conversations/:id  (clears the chat for the current user only)
+exports.deleteConversationForMe = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: "Invalid conversation id" });
+    }
+
+    const conversation = await Conversation.findById(id);
+    if (!conversation) {
+      return res.status(404).json({ message: "Conversation not found" });
+    }
+
+    const isMember = conversation.participants.some(
+      (p) => String(p) === String(req.user._id)
+    );
+    if (!isMember) return res.status(403).json({ message: "Not allowed" });
+
+    await Conversation.updateOne(
+      { _id: id },
+      { $set: { [`clearedAt.${req.user._id}`]: new Date() } }
+    );
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Delete conversation error:", err);
+    res.status(500).json({ message: err.message });
+  }
+};
